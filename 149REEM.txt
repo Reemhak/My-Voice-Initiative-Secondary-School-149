@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مبادرة الثانوية 149 صوتي مسموع</title>
+  <style>
+    body {
+      font-family: "Tajawal", sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      background: #ffb6c1; /* بيبي بنك */
+      color: #fff;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    main {
+      padding: 20px;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      max-width: 450px;
+      margin: auto;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #ffb6c1;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #ff9aad;
+    }
+    .success {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    footer {
+      margin-top: 30px;
+      font-size: 15px;
+      color: #222;
+      background: #eee;
+      padding: 15px;
+      line-height: 1.8;
+    }
+    .question {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 15px 0;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <header>مبادرة الثانوية 149 صوتي مسموع</header>
+  
+  <main>
+    <h2>شاركنا صوتك</h2>
+    <p class="question">ما رأيك بالشغب الذي حدث يوم الأربعاء؟ وهل أنتِ مع أو ضد؟ ولماذا؟</p>
+    
+    <form id="voiceForm">
+      <input type="text" id="name" placeholder="أدخل اسمك الرباعي" required>
+      <input type="text" id="class" placeholder="أدخل صفك" required>
+      <textarea id="message" rows="4" placeholder="أدخل إجابتك / رأيك" required></textarea>
+      <button type="submit">إرسال</button>
+      <p id="result" class="success"></p>
+    </form>
+  </main>
+
+  <footer>
+    <b>باسم الطالبات:</b><br>
+    ريم فهد العنزي <br>
+    دلع سعود العنزي <br>
+    دانه فهد العنزي <br><br>
+    بإشراف المرشدة الطلابية: <b>حنان</b>
+  </footer>
+
+  <script>
+    const SHEET_URL = "https://script.google.com/macros/s/1AySEgO3KPtRHksakFBk9WhC6fH1oJfxjFcWPqbcBbx8FJ4PObFSACbla/exec";
+
+    let submissions = {};
+
+    document.getElementById("voiceForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      let name = document.getElementById("name").value.trim();
+      let studentClass = document.getElementById("class").value.trim();
+      let message = document.getElementById("message").value.trim();
+      let result = document.getElementById("result");
+
+      if (!name || !studentClass || !message) {
+        result.textContent = "⚠️ الرجاء تعبئة جميع الحقول.";
+        result.style.color = "red";
+        return;
+      }
+
+      if (!submissions[name]) submissions[name] = 0;
+
+      if (submissions[name] >= 2) {
+        result.textContent = "❌ تعذر إرسال النموذج باسم هذا الطالب (الحد الأقصى مرتين).";
+        result.style.color = "red";
+      } else {
+        submissions[name]++;
+
+        fetch(SHEET_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            name: name,
+            class: studentClass,
+            message: message
+          })
+        })
+        .then(res => res.text())
+        .then(data => {
+          result.textContent = "✅ تم إرسال إجابتك بنجاح!";
+          result.style.color = "green";
+          document.getElementById("voiceForm").reset();
+        })
+        .catch(err => {
+          result.textContent = "❌ حدث خطأ أثناء الإرسال!";
+          result.style.color = "red";
+          console.error(err);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
